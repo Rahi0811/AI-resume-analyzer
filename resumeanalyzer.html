@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="resumeanalyzer.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            /* Light Mode Color Palette */
+            --bg-primary: #8fa2cb;
+            --bg-sidebar: #1e1b1d;
+            --bg-card: #f9e3c4;
+            --text-main: #24355c;
+            --text-muted: #64748b;
+            --border-color: #a8e7f3;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #0d4e3a;
+            --success-light: #a5acdf;
+            --warning: #754d07;
+            --warning-light: #f0f0f4;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --shadow-sm: 0 1px 2px 0 rgba(245, 238, 238, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --transition: all 0.25s ease;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode Color Palette */
+            --bg-primary: #0b0f19;
+            --bg-sidebar: #111827;
+            --bg-card: #1f2937;
+            --text-main: #f1f5f8;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --success-light: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --warning-light: rgba(245, 158, 11, 0.1);
+            --danger: #f87171;
+            --danger-light: rgba(248, 113, 113, 0.1);
+            --shadow-sm: 0 1px 2px 0 rgba(24, 23, 23, 0.5);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        /* --- SIDEBAR STYLE --- */
+        aside {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px;
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-left: 12px;
+            margin-bottom: 32px;
+        }
+
+        .brand-logo {
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--primary);
+            color: rgb(30, 27, 27);
+        }
+
+        .nav-item.active i {
+            color: rgb(43, 31, 31);
+        }
+
+        /* --- MAIN APP WORKSPACE --- */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar Header */
+        header {
+            height: 70px;
+            background-color: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 32px;
+            gap: 20px;
+            transition: var(--transition);
+        }
+
+        .toggle-theme-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .toggle-theme-btn:hover {
+            background-color: var(--bg-primary);
+        }
+
+        .profile-quick {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: rgb(248, 245, 245);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Layout Content Containers */
+        .content-view {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .content-view.active-view {
+            display: block;
+        }
+
+        /* --- DASHBOARD ELEMENTS & WIDGETS --- */
+        .welcome-section {
+            margin-bottom: 24px;
+        }
+
+        .welcome-section h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .welcome-section p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Dashboard Grid Base */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Score Analytics Widgets */
+        .metrics-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 16px;
+        }
+
+        .circular-progress {
+            width: 110px;
+            height: 110px;
+            background: conic-gradient(var(--primary) 316deg, var(--border-color) 0deg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background-color: var(--bg-card);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .progress-value {
+            position: relative;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Placement Meter */
+        .meter-container {
+            width: 100%;
+            background-color: var(--border-color);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 82%;
+            border-radius: 6px;
+        }
+
+        /* Tag Elements styling */
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-success { background-color: var(--success-light); color: var(--success); }
+        .tag-warning { background-color: var(--warning-light); color: var(--warning); }
+
+        /* Document Upload Drop Zone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            padding: 40px;
+            text-align: center;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: var(--bg-primary);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background-color: rgba(79, 70, 229, 0.03);
+        }
+
+        .upload-zone i {
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        /* Form Controls */
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        textarea, input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        textarea:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Strengths & Weaknesses Panel */
+        .bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bullet-list li {
+            display: flex;
+            gap: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .bullet-list i { flex-shrink: 0; margin-top: 2px; }
+
+        /* Analytical Data Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 12px;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: rgba(0,0,0,0.01);
+        }
+
+        /* Mockup Micro Charts */
+        .chart-mock {
+            height: 160px;
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            padding-top: 20px;
+        }
+
+        .chart-bar-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background-color: var(--primary);
+            opacity: 0.85;
+            border-radius: 4px 4px 0 0;
+            transition: var(--transition);
+        }
+
+        .chart-bar-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* Profile Grid Layout styles */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-grid { grid-template-columns: 1fr; }
+        }
+
+        /* --- AUTH LOGIN SCREEN STYLING --- */
+        .auth-view-container {
+            display: flex;
+            height: 100%;
+            background-color: var(--bg-card);
+        }
+
+        .auth-form-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            max-width: 500px;
+        }
+
+        .auth-visual-side {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(129, 140, 248, 0.1));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .vector-illustration {
+            width: 80%;
+            max-width: 360px;
+            height: auto;
+            margin-bottom: 24px;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="top-nav-block">
+            <div class="brand">
+                <div class="brand-logo"><i data-lucide="cpu" size="20"></i></div>
+                <span class="brand-name">RahiAI</span>
+            </div>
+            <ul class="nav-list">
+                <li><a class="nav-item active" data-target="dashboard-view"><i data-lucide="layout-dashboard" size="18"></i>Dashboard</a></li>
+                <li><a class="nav-item" data-target="upload-view"><i data-lucide="file-up" size="18"></i>Upload Resume</a></li>
+                <li><a class="nav-item" data-target="trends-view"><i data-lucide="bar-chart-3" size="18"></i>History & Trends</a></li>
+                <li><a class="nav-item" data-target="profile-view"><i data-lucide="user" size="18"></i>Profile</a></li>
+            </ul>
+        </div>
+        <div class="bottom-nav-block">
+            <ul class="nav-list">
+                <li><a class="nav-item" data-target="auth-view"><i data-lucide="log-out" size="18"></i>Sign Out Preview</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <button class="toggle-theme-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+                <i data-lucide="moon" id="themeIcon" size="18"></i>
+            </button>
+            <div class="profile-quick">
+                <div class="avatar">JD</div>
+                <span>John Doe</span>
+            </div>
+        </header>
+
+        <div id="dashboard-view" class="content-view active-view">
+            <div class="welcome-section">
+                <h1>Welcome Back, John</h1>
+                <p>Track your recruitment matching ecosystem and optimization cycles here.</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-title"><i data-lucide="award" size="16" style="color:var(--primary)"></i>Overall ATS Score</div>
+                    <div class="metrics-flex">
+                        <div class="circular-progress">
+                            <span class="progress-value">78</span>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 18px; margin-bottom: 4px;">Good Profile</h3>
+                            <p style="color: var(--text-muted); font-size:12px;">Ranked in top 15% of engineering candidates this week.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i data-lucide="activity" size="16" style="color:var(--success)"></i>Placement Readiness Meter</div>
+                    <div style="margin-top: 12px;">
+                        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:600;">
+                            <span>Ready Factor</span>
+                            <span style="color: var(--success)">82%</span>
+                        </div>
+                        <div class="meter-container"><div class="meter-fill"></div></div>
+                        <p style="color: var(--text-muted); font-size:12px; margin-top:14px;">High probability matching verified across Top-Tier tech criteria.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i data-lucide="compass" size="16" style="color:var(--warning)"></i>Recommended Training</div>
+                    <ul class="bullet-list" style="gap:8px;">
+                        <li style="font-size:13px;"><i data-lucide="play-circle" size="14" style="color:var(--primary)"></i> Advanced System Design Architectures</li>
+                        <li style="font-size:13px;"><i data-lucide="play-circle" size="14" style="color:var(--primary)"></i> Production AWS & Infrastructure Sync</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title"><i data-lucide="check-circle" size="16"></i>Extracted Profiles Comparison Matrix</div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="margin-bottom: 8px;">Parsed Industry Skill tags</label>
+                        <div class="tag-cloud">
+                            <span class="tag tag-success">C++ Language</span>
+                            <span class="tag tag-success">React Framework</span>
+                            <span class="tag tag-success">Python Programming</span>
+                            <span class="tag tag-success">SQL Databases</span>
+                            <span class="tag tag-success">Git VCS</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="margin-bottom: 8px; color: var(--danger)">Top Identified Skills Structural Gaps</label>
+                        <div class="tag-cloud">
+                            <span class="tag tag-warning">Docker Containerization</span>
+                            <span class="tag tag-warning">System Design Protocols</span>
+                            <span class="tag tag-warning">AWS Cloud Deployment</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i data-lucide="alert-triangle" size="16" style="color:var(--warning)"></i>Top Missing Skillsets Gap Chart</div>
+                    <div class="chart-mock">
+                        <div class="chart-bar-container"><div class="chart-bar" style="height: 90%; background-color: var(--danger)"></div><span class="chart-bar-label">Docker</span></div>
+                        <div class="chart-bar-container"><div class="chart-bar" style="height: 75%; background-color: var(--danger)"></div><span class="chart-bar-label">Sys Design</span></div>
+                        <div class="chart-bar-container"><div class="chart-bar" style="height: 60%; background-color: var(--danger)"></div><span class="chart-bar-label">AWS</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="upload-view" class="content-view">
+            <div class="welcome-section">
+                <h1>Analyze New Profile Match</h1>
+                <p>Provide target parameters alongside document configuration layers below.</p>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title"><i data-lucide="file-text" size="16"></i>Document Upload Engine</div>
+                    <div class="upload-zone">
+                        <i data-lucide="cloud-lightning" size="40"></i>
+                        <h3 style="font-size:16px; margin-bottom:6px;">Drag and Drop CV / Resume</h3>
+                        <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">Supports standardized PDF, DOCX formatting pipelines up to 10MB</p>
+                        <button class="btn">Select File</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i data-lucide="sliders" size="16"></i>Target Job Description</div>
+                    <div style="margin-bottom: 16px;">
+                        <label>Paste Complete Job Specification Details</label>
+                        <textarea rows="6" placeholder="Paste structural requirements metrics framework from target job boards..."></textarea>
+                    </div>
+                    <button class="btn" style="width: 100%">Execute Deep Parsing Diagnostics</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title" style="color: var(--success)"><i data-lucide="trending-up" size="16"></i>Structural Strong Suit Points</div>
+                    <ul class="bullet-list">
+                        <li><i data-lucide="check" style="color: var(--success)" size="16"></i> Strong semantic match inside Core C++ Object Oriented programming layers.</li>
+                        <li><i data-lucide="check" style="color: var(--success)" size="16"></i> Highly scalable layout descriptions inside frontend project portfolio details.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="color: var(--danger)"><i data-lucide="trending-down" size="16"></i>Identified Structural Critiques</div>
+                    <ul class="bullet-list">
+                        <li><i data-lucide="x" style="color: var(--danger)" size="16"></i> Total lack of isolated structural containerization parameters (Docker).</li>
+                        <li><i data-lucide="x" style="color: var(--danger)" size="16"></i> Quantifiable business metric statements are currently underdeveloped.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="trends-view" class="content-view">
+            <div class="welcome-section">
+                <h1>Historical Profiles Analytics Engine</h1>
+                <p>Review standard iterative progress markers across past file parsing pipelines.</p>
+            </div>
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-title"><i data-lucide="line-chart" size="16"></i>Historical Run Metric Progression Chart</div>
+                <div class="chart-mock" style="height: 200px; padding: 20px 40px;">
+                    <div class="chart-bar-container"><div class="chart-bar" style="height: 60%"></div><span class="chart-bar-label">Run #1 (60)</span></div>
+                    <div class="chart-bar-container"><div class="chart-bar" style="height: 68%"></div><span class="chart-bar-label">Run #2 (68)</span></div>
+                    <div class="chart-bar-container"><div class="chart-bar" style="height: 72%"></div><span class="chart-bar-label">Run #3 (72)</span></div>
+                    <div class="chart-bar-container"><div class="chart-bar" style="height: 78%"></div><span class="chart-bar-label">Latest #4 (78)</span></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i data-lucide="clock" size="16"></i>Comprehensive Historical Execution Table</div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Target Profile Title</th>
+                                <th>Evaluation Date</th>
+                                <th>Assigned ATS Match Score</th>
+                                <th>Readiness Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Frontend Engineer Intern</strong></td>
+                                <td>May 24, 2026</td>
+                                <td><span style="color: var(--success); font-weight:600;">78 / 100</span></td>
+                                <td><span class="tag tag-success">Optimized</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fullstack Developer Entry</strong></td>
+                                <td>April 18, 2026</td>
+                                <td><span style="color: var(--warning); font-weight:600;">68 / 100</span></td>
+                                <td><span class="tag tag-warning">Needs Review</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-view" class="content-view">
+            <div class="welcome-section">
+                <h1>Profile System Management</h1>
+                <p>Control localized structural variable environments here.</p>
+            </div>
+            <div class="card">
+                <div class="profile-grid">
+                    <div style="text-align: center; border-right: 1px solid var(--border-color); padding: 20px;">
+                        <div class="avatar" style="width: 80px; height: 80px; font-size:32px; margin: 0 auto 16px;">JD</div>
+                        <h3>John Doe</h3>
+                        <p style="color: var(--text-muted); font-size:13px; margin-top:4px;">Software Engineering Candidate</p>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px;">
+                            <div>
+                                <label>First Account Identity Name</label>
+                                <input type="text" value="John">
+                            </div>
+                            <div>
+                                <label>Family Identity Designation Name</label>
+                                <input type="text" value="Doe">
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label>Secure System Delivery Address Email</label>
+                            <input type="email" value="john.doe@university.edu">
+                        </div>
+                        <button class="btn">Update Environment Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="auth-view" class="content-view" style="padding:0;">
+            <div class="auth-view-container">
+                <div class="auth-form-side">
+                    <h2 style="font-size: 24px; font-weight:700; margin-bottom:6px;">Access Secure Engine Portal</h2>
+                    <p style="color: var(--text-muted); font-size:14px; margin-bottom:32px;">Input verification configuration parameters below.</p>
+                    <form onsubmit="event.preventDefault();">
+                        <div style="margin-bottom:16px;">
+                            <label>System Account Registered Mail Address</label>
+                            <input type="text" placeholder="name@domain.com">
+                        </div>
+                        <div style="margin-bottom:24px;">
+                            <label>Cryptographic Access Key Passcode Token</label>
+                            <input type="text" placeholder="••••••••••••">
+                        </div>
+                        <button class="btn" style="width: 100%; margin-bottom: 16px;">Authenticate Pipeline Session</button>
+                    </form>
+                    <span style="font-size:13px; color:var(--text-muted); text-align:center;">New to the platform? <a href="#" style="color:var(--primary); text-decoration:none; font-weight:500;">Provision fresh credentials</a></span>
+                </div>
+                <div class="auth-visual-side">
+                    <svg class="vector-illustration" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="40" y="30" width="120" height="140" rx="10" fill="none" stroke="currentColor" stroke-width="6" style="color: var(--primary)"/>
+                        <line x1="65" y1="70" x2="135" y2="70" stroke="currentColor" stroke-width="6" stroke-linecap="round" style="color: var(--text-muted)" />
+                        <line x1="65" y1="100" x2="115" y2="100" stroke="currentColor" stroke-width="6" stroke-linecap="round" style="color: var(--text-muted)" />
+                        <line x1="65" y1="130" x2="125" y2="130" stroke="currentColor" stroke-width="6" stroke-linecap="round" style="color: var(--text-muted)" />
+                        <circle cx="140" cy="135" r="25" fill="none" stroke="currentColor" stroke-width="6" style="color: var(--success)" />
+                        <line x1="157" y1="152" x2="175" y2="170" stroke="currentColor" stroke-width="6" stroke-linecap="round" style="color: var(--success)" />
+                    </svg>
+                    <h3 style="font-size:16px; font-weight:600; margin-bottom:4px;">Automated Semantic Verification</h3>
+                    <p style="text-align:center; font-size:13px; color:var(--text-muted); max-width:280px;">AI engines cross-reference CV layout graphs against live target market definitions immediately.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // --- 1. MODULAR NAVIGATION SYSTEM VIEW ROUTER ---
+            const navItems = document.querySelectorAll(".nav-item");
+            const contentViews = document.querySelectorAll(".content-view");
+
+            navItems.forEach(item => {
+                item.addEventListener("click", function() {
+                    const viewTarget = this.getAttribute("data-target");
+                    
+                    // Clear active elements across nav triggers
+                    navItems.forEach(nav => nav.classList.remove("active"));
+                    // Clear display parameters visibility from layout views
+                    contentViews.forEach(view => view.classList.remove("active-view"));
+
+                    // Inject active states back onto targeted execution node elements
+                    this.classList.add("active");
+                    const targetNode = document.getElementById(viewTarget);
+                    if(targetNode) {
+                        targetNode.classList.add("active-view");
+                    }
+                });
+            });
+
+            // --- 2. GLOBAL THEME ENGINE CONTROLLER MANAGER (DARK MODE) ---
+            const themeToggleBtn = document.getElementById("themeToggleBtn");
+            const themeIcon = document.getElementById("themeIcon");
+            const rootElement = document.documentElement;
+
+            // Load explicit cache configuration variables state parameters if already configured
+            const systemCachedTheme = localStorage.getItem("dashboard-theme") || "light";
+            rootElement.setAttribute("data-theme", systemCachedTheme);
+            updateThemeIconState(systemCachedTheme);
+
+            themeToggleBtn.addEventListener("click", function() {
+                const currentSystemActiveTheme = rootElement.getAttribute("data-theme");
+                const transitionalThemeTarget = currentSystemActiveTheme === "dark" ? "light" : "dark";
+                
+                rootElement.setAttribute("data-theme", transitionalThemeTarget);
+                localStorage.setItem("dashboard-theme", transitionalThemeTarget);
+                updateThemeIconState(transitionalThemeTarget);
+            });
+
+            function updateThemeIconState(themeState) {
+                if(themeState === "dark") {
+                    themeIcon.setAttribute("data-lucide", "sun");
+                } else {
+                    themeIcon.setAttribute("data-lucide", "moon");
+                }
+                // Force Lucide runtime icon hydration refresh cycle execution
+                lucide.createIcons();
+            }
+
+            // Hydrate all layout icon graphic configurations on baseline initialization complete
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
